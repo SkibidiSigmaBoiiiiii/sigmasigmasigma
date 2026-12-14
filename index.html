@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="disabled-adaptations" content="watch" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta property="og:title" content="Dziady cz. III — Pytania" />
+  <meta property="og:description" content="Pytania i odpowiedzi (21–29) — Dziady cz. III." />
+  <title>Dziady cz. III — Pytania</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #000000;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      color-scheme: dark;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    main {
+      padding: 6px 8px calc(26px + env(safe-area-inset-bottom));
+      max-width: 100%;
+      overflow-wrap: break-word;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .meta {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    /* Ekran listy pytań */
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .q-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 11px;
+      border: 1px solid #2c2c2e;
+      border-radius: 14px;
+      background: #1c1c1e;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+      text-align: left;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .q-btn:active {
+      background: #2c2c2e;
+      border-color: #0a84ff;
+    }
+
+    .q-num {
+      flex-shrink: 0;
+      color: #60a5fa;
+      font-weight: 700;
+    }
+
+    .q-label {
+      flex: 1;
+    }
+
+    /* Ekran odpowiedzi */
+    .back-btn {
+      display: block;
+      width: 100%;
+      min-height: 42px;
+      border: none;
+      border-radius: 21px;
+      background: #0a84ff;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      margin-bottom: 10px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .back-btn:active {
+      background: #0066cc;
+    }
+
+    .q-heading {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #60a5fa;
+      margin-bottom: 4px;
+    }
+
+    .q-header {
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #2c2c2e;
+    }
+
+    .q-header .meta {
+      margin-bottom: 0;
+    }
+
+    .content {
+      font-size: 17px;
+      line-height: 1.38;
+      color: #ffffff;
+    }
+
+    .content p {
+      margin: 0 0 10px;
+    }
+
+    .content p:last-child {
+      margin-bottom: 0;
+    }
+
+    .nav {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #2c2c2e;
+    }
+
+    .nav-btn {
+      min-height: 38px;
+      border: 1px solid #3a3a3c;
+      border-radius: 19px;
+      background: #1c1c1e;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .nav-btn:active:not(:disabled) {
+      background: #2c2c2e;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+    }
+
+    .nav-count {
+      font-size: 12px;
+      color: #9ca3af;
+      text-align: center;
+      padding: 0 4px;
+    }
+
+    .bottom-back {
+      margin-top: 10px;
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- Widok 1: Lista pytań -->
+    <section id="menuView">
+      <div class="meta">Dziady cz. III • Wybierz pytanie (21–29):</div>
+      <div id="questionList" class="menu-list"></div>
+    </section>
+
+    <!-- Widok 2: Wybrana odpowiedź -->
+    <section id="answerView" class="hidden">
+      <button id="backBtnTop" type="button" class="back-btn">‹ Lista pytań</button>
+
+      <div class="q-header">
+        <div id="qTitle" class="q-heading"></div>
+        <div id="qSub" class="meta"></div>
+      </div>
+
+      <div id="output" class="content"></div>
+
+      <div class="nav">
+        <button id="prevBtn" type="button" class="nav-btn">‹ Poprz.</button>
+        <span id="navCount" class="nav-count">1 / 9</span>
+        <button id="nextBtn" type="button" class="nav-btn">Nast. ›</button>
+      </div>
+
+      <button id="backBtnBottom" type="button" class="back-btn bottom-back">‹ Lista pytań</button>
+    </section>
+  </main>
+
+  <script>
+    const QUESTION_SUFFIX = "Omów zagadnienie na podstawie Dziadów części III Adama Mickiewicza. W swojej odpowiedzi uwzględnij również wybrany kontekst.";
+
+    const ITEMS = [
+      {
+        num: 21,
+        title: "Losy młodzieży polskiej pod zaborami",
+        paragraphs: [
+          "W czasach zaborów młodzi Polacy dorastali w bardzo trudnej rzeczywistości, w której za patriotyzm groziły surowe kary. Adam Mickiewicz w Dziadach części III ukazał ten problem z perspektywy pokolenia walczącego o zachowanie polskiej tożsamości. Młodzież polska pod zaborami była brutalnie prześladowana przez zaborcę, ale mimo cierpienia potrafiła zachować solidarność i odwagę.",
+          "Pierwszym dowodem na trudny los młodych ludzi są wydarzenia w wileńskim więzieniu (Scena I). Senator Nowosilcow bezprawnie więził tam uczniów i studentów należących do tajnych kółek, takich jak filomaci. W opowieści Jana Sobolewskiego widzimy dramatyczną wywózkę młodzieży na Sybir. Mały chłopiec był tak słaby, że nie miał siły udźwignąć kajdan, a skatowanego Wasilewskiego koledzy musieli nieść na wóz. Mimo brutalności carskich żołnierzy młodzi więźniowie wspierali się w celi, a Tomasz Zan chciał wziąć całą winę na siebie, aby ratować przyjaciół.",
+          "Kolejnym przykładem okrucieństwa zaborcy są losy Rollisona oraz Cichowskiego. Rollison był młodym chłopcem torturowanym podczas śledztwa, a ostatecznie wyrzuconym przez okno więzienia, co zaborcy przedstawili jako samobójstwo. Z kolei Cichowski po wielu latach bezprawnego więzienia i tortur wyszedł na wolność złamany psychicznie – bał się rozmawiać nawet z własnymi bliskimi. Pokazuje to, że władza carska niszczyła nie tylko ciało, ale i psychikę młodych ludzi.",
+          "Podobny obraz losów młodzieży przedstawił Stefan Żeromski w powieści Syzyfowe prace. W szkole w Klerykowie uczniowie byli poddawani silnej rusyfikacji, zmuszano ich do mówienia po rosyjsku i zakazywano polskiej literatury. Tak jak bohaterowie Mickiewicza, młodzież u Żeromskiego nie poddała się całkowicie – organizowała tajne spotkania na górce u Gontali, gdzie czytano polskie książki, a recytacja Reduty Ordona przez Bernarda Zygiera obudziła w uczniach prawdziwy patriotyzm.",
+          "Podsumowując, los młodzieży pod zaborami wiązał się z ciągłym strachem, więzieniem i walką o własną tożsamość. Zarówno Dziady część III, jak i Syzyfowe prace pokazują jednak, że represje nie zdołały zniszczyć ducha młodych Polaków."
+        ]
+      },
+      {
+        num: 22,
+        title: "Mesjanizm jako romantyczna idea poświęcenia",
+        paragraphs: [
+          "W okresie romantyzmu Polacy szukali sensu w swoich klęskach i utracie niepodległości. Jedną z najważniejszych koncepcji tamtych czasów stał się mesjanizm, przedstawiony przez Adama Mickiewicza w Dziadach części III. Mesjanizm był ideą nadającą cierpieniu Polaków wyższy cel – naród miał poświęcić się na wzór Jezusa Chrystusa, aby przez swoją ofiarę odkupić świat i przynieść wolność innym ludom.",
+          "Najpełniej idea ta została ukazana w Widzeniu księdza Piotra (Scena V). Zakonnik ma wizję, w której los Polski zostaje porównany do męki Chrystusa. Nasz kraj zostaje bezprawnie osądzony przez zaborców, a Francja – nazwana Galem – umywa ręce jak biblijny Piłat. Polska zostaje przybita do krzyża o trzech ramionach, co symbolizuje trzech zaborców: Rosję, Prusy i Austrię. Jej śmierć nie jest jednak ostateczną klęską. Według wizji księdza Piotra Polska zmartwychwstanie i stanie się drogowskazem wolności dla całej Europy.",
+          "Idea poświęcenia widoczna jest także w losach zwykłych ludzi przedstawionych w dramacie. W Scenie I Jan Sobolewski opowiada o wywózce wileńskiej młodzieży na Syberię. Cierpienie tych niewinnych chłopców, w tym brutalnie pobitego Wasilewskiego, zostaje porównane do biblijnej rzezi niewiniątek. W ujęciu mesjanistycznym każda taka krzywda oraz każde życie oddane za ojczyznę przybliżają moment odrodzenia narodu i zwycięstwa dobra nad złem.",
+          "Bezpośrednim kontekstem dla tej idei jest Biblia, a dokładnie ewangeliczny opis męki, śmierci i zmartwychwstania Jezusa Chrystusa. Chrystus przyjął na siebie cierpienie i śmierć na krzyżu, choć był niewinny, aby zbawić ludzkość i otworzyć jej drogę do nowego życia. Mickiewicz świadomie wykorzystał ten wzór, aby pokazać Polakom, że ich ból pod zaborami nie jest karą za grzechy, lecz wielką, szlachetną misją.",
+          "Podsumowując, mesjanizm pozwalał romantykom spojrzeć na trudną historię z nadzieją. Zestawienie losów narodu z ofiarą Chrystusa pokazywało, że poświęcenie ma sens i w przyszłości doprowadzi do odzyskania upragnionej wolności."
+        ]
+      },
+      {
+        num: 23,
+        title: "Postawy społeczeństwa polskiego wobec zaborcy",
+        paragraphs: [
+          "Utrata niepodległości postawiła Polaków przed koniecznością wyboru, jak zachować się wobec wrogiej władzy. W Dziadach części III Adam Mickiewicz bardzo wyraźnie pokazał, jak bardzo podzieleni byli jego rodacy. Społeczeństwo polskie przyjmowało wobec zaborcy skrajnie różne postawy – od odważnego oporu i patriotyzmu po tchórzliwą uległość, a nawet zdradę.",
+          "W dramacie najbardziej widoczna jest postawa patriotyczna, reprezentowana przez młodzież wileńską oraz młodych ludzi stojących przy drzwiach w Salonie Warszawskim (Scena VII). W celi więziennej młodzi ludzie nie wyrzekają się polskości mimo aresztowań i wywózek na Syberię. Podobnie w Warszawie dawni żołnierze i młodzież z oburzeniem mówią o zbrodniach cara. Piotr Wysocki porównuje tam naród do lawy – z wierzchu zimnej i twardej, ale w środku gorącej i gotowej do wybuchu. Odwagę widać też u pani Rollison, która samotnie idzie do Nowosilcowa, by walczyć o syna.",
+          "Zupełnie inaczej zachowuje się elita z Salonu Warszawskiego siedząca przy stoliku. Są to arystokraci, wysocy urzędnicy i literaci, którzy w ogóle nie interesują się losem cierpiących rodaków. Rozmawiają po francusku, chwalą bale Nowosilcowa i wolą bawić się na salonach, zamiast myśleć o wolności kraju. Jeszcze gorszą postawę prezentują zdrajcy, tacy jak Doktor, Pelikan czy Bajkow. Dla awansów, pieniędzy i uznania w oczach zaborcy są gotowi donosić na innych Polaków i pomagać w prześladowaniach.",
+          "Podobne zróżnicowanie postaw widać w Panu Tadeuszu Adama Mickiewicza. W tej epopei z jednej strony poznajemy Jacka Soplicę (księdza Robaka), który po błędach młodości poświęca życie walce z zaborcą, organizuje powstanie na Litwie i jednoczy szlachtę przeciwko Rosjanom. Z drugiej strony pojawiają się tam bohaterowie obojętni na los kraju lub zafascynowani obcą modą, jak początkowo Telimena czy Hrabia, dla których własne wygody i romanse są ważniejsze od spraw ojczyzny.",
+          "Podsumowując, pod zaborami społeczeństwo nie było jednolite. Obok ludzi gotowych oddać życie za kraj zawsze znajdowali się tacy, którzy wybierali wygodę, strach lub współpracę z wrogiem."
+        ]
+      },
+      {
+        num: 24,
+        title: "Różne postawy człowieka wobec Boga",
+        paragraphs: [
+          "W trudnych momentach życiowych ludzie często zwracają się ku wierze, ale ich stosunek do Stwórcy może wyglądać zupełnie inaczej. Adam Mickiewicz w Dziadach części III zestawił ze sobą odmienne sposoby przeżywania relacji z Bogiem. Człowiek wobec Boga może przyjąć zarówno postawę dumnego buntu i oskarżeń, jak i głębokiej pokory oraz pełnego zaufania.",
+          "Postawę buntu reprezentuje Konrad w Wielkiej Improwizacji (Scena II). Bohater jest wybitnym poetą i czuje się równy Bogu, ponieważ sam tworzy świat za pomocą słów. Kiedy widzi cierpienie swojego narodu, domaga się od Boga „rządu dusz”, czyli władzy nad ludźmi, aby móc ich uszczęśliwić. Gdy Bóg milczy i nie odpowiada na jego żądania, Konrad unosi się pychą. Zarzuca Stwórcy brak miłości do ludzi i niemal nazywa Go carem – tyranem, a bluźniercze słowo dopowiada za niego diabeł.",
+          "Całkowitym przeciwieństwem Konrada jest ksiądz Piotr (Scena III i V). Zakonnik prezentuje postawę skrajnej pokory. Modli się, leżąc krzyżem na podłodze, i nazywa samego siebie „prochem” oraz sługą Bożym. Nie żąda od Boga wyjaśnień i nie próbuje stawiać się na równi z Nim, lecz całkowicie ufa Jego planom. To właśnie za tę pokorę Bóg nagradza księdza Piotra, dając mu moc wypędzenia złego ducha z Konrada oraz zsyłając na niego prorocze widzenie przyszłości Polski. Dziecięcą, prostą i pełną miłości wiarę widać też u Ewy (Scena IV), która modli się za uwięzionych rodaków.",
+          "Ciekawy kontekst dla tych postaw stanowią Treny (zwłaszcza Tren IX, X i XI) Jana Kochanowskiego. Po śmierci ukochanej córeczki Urszulki renesansowy poeta przeżywa ogromny kryzys wiary. W rozpaczy zaczyna wątpić w boską sprawiedliwość, pyta, gdzie znajduje się dusza dziecka, i podważa sens swojej dotychczasowej mądrości. Jego ból przypomina rozterki Konrada, choć Kochanowski nie posuwa się do tak skrajnego bluźnierstwa, a jego rozpacz wynika z ojcowskiej miłości.",
+          "Podsumowując, relacja człowieka z Bogiem zależy od jego sytuacji i charakteru. Pycha prowadzi do buntu i poczucia krzywdy, natomiast pokora pozwala przyjąć nawet trudny los ze spokojem i nadzieją."
+        ]
+      },
+      {
+        num: 25,
+        title: "Jakie prawdy o człowieku ujawniają jego sny albo widzenia?",
+        paragraphs: [
+          "W literaturze sny i wizje bardzo często pokazują to, co bohaterowie ukrywają na co dzień przed innymi ludźmi, a czasem nawet przed samymi sobą. W Dziadach części III Adam Mickiewicz często wykorzystywał ten motyw, aby lepiej scharakteryzować swoje postacie. Sny i widzenia ujawniają prawdziwe intencje, ukryte lęki oraz moralną wartość człowieka.",
+          "Najlepiej widać to na przykładzie Snu Senatora (Scena VI). Nowosilcow zasypia w poczuciu wyższości, ale w nocy nawiedzają go diabły, zsyłając na niego koszmar. W swoim śnie Senator dostaje od cara pieniądze, ordery i wysokie stanowisko, co budzi zazdrość u innych. Po chwili jednak traci łaskę władcy, a wszyscy odwracają się od niego i wyśmiewają go. Ten sen pokazuje prawdę o Nowosilcowie – jest to człowiek próżny, chciwy i egoistyczny, który nie ma prawdziwych przyjaciół, a jego największym lękiem jest utrata władzy i pozycji.",
+          "Zupełnie inną prawdę ujawniają widzenia księdza Piotra (Scena V) oraz młodej Ewy (Scena IV). Ksiądz Piotr otrzymuje wizję przyszłości Polski dzięki swojej głębokiej wierze i bezinteresownej trosce o losy ojczyzny. Świadczy to o jego duchowej czystości oraz mądrości. Podobnie widzenie Ewy, której podczas snu ukazują się anioły i kwiaty, jest dowodem na jej niewinność, dobroć oraz szlachetność, ponieważ dziewczyna przed zaśnięciem szczerze modliła się za prześladowanych Polaków.",
+          "Bardzo wyraźny kontekst literacki stanowi Makbet Williama Szekspira. W tym dramacie wizje i sny także obnażają prawdę o bohaterach, tyle że dotyczą ich zbrodni. Makbet przed zabójstwem króla widzi zakrwawiony sztylet, a później ducha zamordowanego Banka, co zdradza jego ogromny strach i wyrzuty sumienia. Z kolei Lady Makbet lunatykuje i próbuje we śnie zmyć z rąk niewidzialną krew. Choć za dnia udawała twardą i bezwzględną kobietę, jej nocne zachowanie ujawnia, jak bardzo cierpi z powodu poczucia winy.",
+          "Podsumowując, sny i widzenia są jak lustro ludzkiej duszy. Pozwalają zobaczyć, czy człowiek kieruje się dobrem i miłością, czy też niszczą go strach, chciwość oraz wyrzuty sumienia."
+        ]
+      },
+      {
+        num: 26,
+        title: "W jakim celu twórca nawiązuje do motywów biblijnych?",
+        paragraphs: [
+          "Twórcy różnych epok bardzo często sięgali po motywy zaczerpnięte z Pisma Świętego, ponieważ były one powszechnie znane i zrozumiałe dla czytelników. Adam Mickiewicz w Dziadach części III również wielokrotnie odwoływał się do Biblii. Twórca nawiązuje do motywów biblijnych, aby nadać opisywanym wydarzeniom głębszy, uniwersalny sens oraz wyraźnie oddzielić dobro od zła.",
+          "W Dziadach części III głównym celem nawiązań biblijnych jest wywyższenie cierpienia narodu polskiego. W Widzeniu księdza Piotra (Scena V) autor przywołuje historię sądu nad Jezusem, jego ukrzyżowania i zmartwychwstania. Dzięki temu zabiegowi klęska Polski nie wygląda jak zwykła porażka polityczna, lecz staje się świętą ofiarą prowadzącą do przyszłego zwycięstwa. Z kolei w Scenie I wywózka małych chłopców na Sybir zostaje porównana do biblijnej rzezi niewiniątek za króla Heroda, co jeszcze mocniej podkreśla niewinność ofiar i bezduszność cara.",
+          "Drugim celem Mickiewicza jest pokazanie moralnego wymiaru walki dobra ze złem. W Prologu oraz w scenie egzorcyzmów (Scena III) pojawiają się anioły i diabły znane z tradycji chrześcijańskiej. Walczą one o duszę Konrada, co uświadamia czytelnikowi, że pycha bohatera jest ciężkim grzechem, przed którym może go ocalić tylko łaska Boża. Z kolei śmierć zdrajcy Doktora od uderzenia pioruna (Scena VIII) przypomina biblijną karę boską, pokazując, że zło nie pozostanie bezkarne.",
+          "Podobny cel przyświecał anonimowemu autorowi średniowiecznej Pieśni o Rolandzie. Opisując śmierć głównego bohatera w walce z poganami, twórca mocno nawiązał do biblijnego opisu śmierci Jezusa. W momencie zgonu Rolanda na ziemi następują trzęsienia, zaćmienie słońca i gwałtowne burze, a po jego duszę zstępują aniołowie na czele ze świętym Gabrielem. Autor użył tych motywów, aby pokazać rycerza jako świętego męczennika, a jego walkę jako sprawę świętą i słuszną.",
+          "Podsumowując, motywy biblijne pozwalają autorom nadać zwykłym wydarzeniom wyjątkową wagę. Dzięki nim łatwiej pokazać cierpienie, bohaterstwo oraz odwieczną walkę dobra ze złem."
+        ]
+      },
+      {
+        num: 27,
+        title: "Walka dobra ze złem o duszę ludzką",
+        paragraphs: [
+          "Człowiek przez całe życie podejmuje decyzje, które kształtują jego charakter i moralność. W literaturze ten wewnętrzny konflikt często przedstawiany jest w sposób dosłowny jako zmaganie sił nadprzyrodzonych. Tak dzieje się w Dziadach części III Adama Mickiewicza. Walka dobra ze złem o duszę ludzką pokazuje, że każdy człowiek jest narażony na pokusy, a o jego ocaleniu decydują pomoc innych i własna pokora.",
+          "W utworze Mickiewicza zmagania te widać już w Prologu. Nad śpiącym więźniem (Gustawem przemieniającym się w Konrada) czuwają dobre i złe duchy. Aniołowie strzegą go i wierzą, że jego cierpienie ma sens, natomiast złe duchy próbują skusić go do buntu, rozpaczy oraz nienawiści. Walka ta przenosi się później do serca samego bohatera. Podczas Wielkiej Improwizacji (Scena II) Konrad daje się ponieść własnej pysze. Kiedy oskarża Boga o brak miłości, otwiera swoją duszę na zło – w jego ciało wchodzi szatan, który dopowiada za niego bluźniercze słowo „car”.",
+          "Zwycięstwo dobra jest jednak możliwe dzięki wsparciu drugiego człowieka. W Scenie III do opętanego Konrada przychodzi pokorny ksiądz Piotr. Zakonnik staje do duchowej walki z diabłem poprzez gorliwą modlitwę i egzorcyzmy. Ostatecznie udaje mu się wypędzić złego ducha i uratować duszę poety przed potępieniem. Z kolei w Scenie VI widzimy los Senatora Nowosilcowa – w jego przypadku zło całkowicie zwyciężyło, ponieważ sam wybierał okrucieństwo i zdradę, przez co diabły bez przeszkód dręczą go we śnie.",
+          "Motyw walki dobra ze złem o ludzką duszę pojawia się także w Opowieści wigilijnej Charlesa Dickensa. Główny bohater, Ebenezer Scrooge, przez lata kierował się chciwością, egoizmem i brakiem współczucia dla innych. Dopiero wizyta duchów Świąt Bożego Narodzenia zmusza go do spojrzenia na własne życie z boku. Pod wpływem tych wizji w sercu Scrooge’a zwycięża dobro – bohater porzuca zło, staje się hojny i życzliwy, ratując w ten sposób samego siebie przed samotną śmiercią.",
+          "Podsumowując, o duszę człowieka nieustannie toczy się walka między szlachetnością a pokusami. Zarówno u Mickiewicza, jak i u Dickensa okazuje się, że nawet osoba błądząca może się zmienić, jeśli dostanie wsparcie i odrzuci pychę lub egoizm."
+        ]
+      },
+      {
+        num: 28,
+        title: "Czym dla człowieka może być wolność?",
+        paragraphs: [
+          "Wolność jest jedną z najważniejszych wartości w życiu człowieka, choć w różnych sytuacjach można ją rozumieć na wiele sposobów. W Dziadach części III Adam Mickiewicz pokazał to pojęcie w bardzo trudnych realiach politycznych. Dla człowieka wolność może być zarówno niezależnością własnego kraju od obcej władzy, jak i wewnętrzną swobodą ducha, której nie potrafi odebrać żadne więzienie.",
+          "W wymiarze narodowym i politycznym wolność w dramacie to brak terroru oraz prawo do samostanowienia. Polacy pod zaborem rosyjskim są jej całkowicie pozbawieni – młodzi ludzie trafiają do więzień bez wyroku, są torturowani i wywożeni na Syberię. Dlatego dla więźniów wileńskich (Scena I) oraz młodych patriotów z Salonu Warszawskiego (Scena VII) wolność ojczyzny jest najwyższym celem, dla którego warto cierpieć i walczyć.",
+          "Jednocześnie Mickiewicz pokazuje, że istnieje też wolność wewnętrzna, czyli niezależność myśli i sumienia. Konrad jest zamknięty w celi, a jego ciało skuwają kajdany, ale jego duch pozostaje wolny. W swoich pieśniach oraz w Wielkiej Improwizacji bohater czuje ogromną moc i potrafi myślami wznosić się ponad mury więzienia. Prawdziwymi niewolnikami w utworze są natomiast arystokraci z Salonu Warszawskiego oraz współpracownicy Senatora – choć chodzą na wolności, ich umysły są zniewolone przez strach przed carem i chęć zdobycia pieniędzy lub awansów.",
+          "Podobne rozumienie wolności można odnaleźć w tragedii Antygona Sofoklesa. Tytułowa bohaterka żyje w państwie rządzonym przez surowego króla Kreona, który zakazuje pochówku jej brata. Choć Antygona jest poddaną władcy i za złamanie zakazu trafia na śmierć, zachowuje pełną wolność wewnętrzną. Sama podejmuje decyzję o pogrzebaniu brata, ponieważ stawia własne sumienie i prawa boskie wyżej niż ludzki strach przed karą.",
+          "Podsumowując, wolność nie polega jedynie na braku krat w oknach. Jest ona przede wszystkim prawem do decydowania o sobie oraz wiernością własnym zasadom, nawet wtedy, gdy wymaga to odwagi i poświęcenia."
+        ]
+      },
+      {
+        num: 29,
+        title: "Motyw samotności",
+        paragraphs: [
+          "Samotność to doświadczenie, które dotyka ludzi z różnych powodów – czasem wynika z przymusowej izolacji, a czasem z niezrozumienia przez otoczenie. Adam Mickiewicz w Dziadach części III przedstawił kilka twarzy tego zjawiska. Samotność może być bolesnym skutkiem prześladowań i odcięcia od bliskich, ale także konsekwencją poczucia wyższości oraz wyjątkowości jednostki.",
+          "Pierwszy rodzaj samotności to wyobcowanie wybitnego poety, które widać na przykładzie Konrada. W Scenie I i II bohater sam odsuwa się od swoich kolegów z celi. W Wielkiej Improwizacji otwarcie mówi: „Samotność! Cóż po ludziach, czym śpiewak dla ludzi?”. Uważa, że nikt ze zwykłych śmiertelników nie jest w stanie pojąć jego genialnych myśli ani wielkiego bólu, jaki czuje za cały naród. Ten rodzaj samotności sprawia, że Konrad pozostaje sam także w obliczu milczącego Boga, co popycha go ku pysze i rozpaczy.",
+          "W dramacie występuje jednak również samotność wynikająca z brutalnej sytuacji życiowej. Młodzi więźniowie są oderwani od swoich rodzin i wywożeni daleko na Sybir. Przykładem tragicznego osamotnienia jest także Cichowski (Scena VII). Po latach tortur w carskich lochach wraca on do domu, lecz nie potrafi już rozmawiać z bliskimi – zamyka się w sobie, żyje w ciągłym lęku i pozostaje zupełnie sam ze swoją traumą. Podobnie osamotniona jest pani Rollison, która bezskutecznie szuka pomocy u bezdusznych urzędników, walcząc o życie jedynego syna.",
+          "Motyw samotności spowodowanej oddaleniem od ojczyzny i bliskich doskonale przedstawił również Henryk Sienkiewicz w noweli Latarnik. Główny bohater, Skawiński, jest polskim emigrantem, który przez lata tuła się po świecie i nigdzie nie potrafi znaleźć swojego miejsca. Kiedy dostaje pracę na małej latarni morskiej w Panamie, żyje w całkowitej izolacji od ludzi. Jego samotność wiąże się z głęboką tęsknotą za krajem, którą uśmierza dopiero lektura Pana Tadeusza, przypominająca mu ukochaną ojczyznę.",
+          "Podsumowując, samotność ma w literaturze różne źródła. Może niszczyć człowieka pod wpływem krzywd i tęsknoty, ale bywa też ceną, jaką wybitne jednostki płacą za swoją odmienność i walkę o wielkie idee."
+        ]
+      }
+    ];
+
+    const menuView = document.getElementById("menuView");
+    const answerView = document.getElementById("answerView");
+    const questionListEl = document.getElementById("questionList");
+    const qTitleEl = document.getElementById("qTitle");
+    const qSubEl = document.getElementById("qSub");
+    const outputEl = document.getElementById("output");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const navCountEl = document.getElementById("navCount");
+    const backBtnTop = document.getElementById("backBtnTop");
+    const backBtnBottom = document.getElementById("backBtnBottom");
+
+    let currentIndex = 0;
+    let menuScrollY = 0;
+
+    function buildMenu() {
+      questionListEl.innerHTML = "";
+      ITEMS.forEach((item, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "q-btn";
+
+        const numSpan = document.createElement("span");
+        numSpan.className = "q-num";
+        numSpan.textContent = item.num + ".";
+
+        const labelSpan = document.createElement("span");
+        labelSpan.className = "q-label";
+        labelSpan.textContent = item.title;
+
+        btn.appendChild(numSpan);
+        btn.appendChild(labelSpan);
+        btn.addEventListener("click", () => openQuestion(index));
+        questionListEl.appendChild(btn);
+      });
+    }
+
+    function renderAnswer() {
+      const item = ITEMS[currentIndex];
+      qTitleEl.textContent = `${item.num}. ${item.title}`;
+      qSubEl.textContent = QUESTION_SUFFIX;
+
+      outputEl.innerHTML = "";
+      for (const paragraph of item.paragraphs) {
+        const p = document.createElement("p");
+        p.textContent = paragraph;
+        outputEl.appendChild(p);
+      }
+
+      navCountEl.textContent = `${currentIndex + 1} / ${ITEMS.length}`;
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === ITEMS.length - 1;
+    }
+
+    function openQuestion(index) {
+      menuScrollY = window.scrollY || 0;
+      currentIndex = index;
+      renderAnswer();
+      menuView.classList.add("hidden");
+      answerView.classList.remove("hidden");
+      window.scrollTo(0, 0);
+    }
+
+    function goBackToMenu() {
+      answerView.classList.add("hidden");
+      menuView.classList.remove("hidden");
+      window.scrollTo(0, menuScrollY);
+    }
+
+    backBtnTop.addEventListener("click", goBackToMenu);
+    backBtnBottom.addEventListener("click", goBackToMenu);
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex -= 1;
+        renderAnswer();
+        window.scrollTo(0, 0);
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < ITEMS.length - 1) {
+        currentIndex += 1;
+        renderAnswer();
+        window.scrollTo(0, 0);
+      }
+    });
+
+    buildMenu();
+  </script>
+</body>
+</html>
